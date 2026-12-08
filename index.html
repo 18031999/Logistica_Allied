@@ -627,20 +627,26 @@
         const rows = XLSX.utils.sheet_to_json(sheet);
 
         const dadosParaInserir = rows.map(r => ({
-          trade_allied: String(r['Trade Allied'] || r['TRADE ALLIED'] || ''),
-          nf_remessa_allied: String(r['NF Remessa Allied'] || r['NF Remessa'] || r['NF REMESSA'] || ''),
-          atendimento: String(r['Atendimento'] || ''),
-          imei_allied: String(r['IMEI Allied'] || r['IMEI'] || ''),
-          sku: String(r['SKU'] || ''),
-          status_orcamento: String(r['STATUS ORÇAMENTO'] || r['Status Orçamento'] || ''),
-          lote: String(r['LOTE'] || r['Lote'] || ''),
-          nf_peca: String(r['NF PEÇA'] || r['NF Peca'] || ''),
-          nf_servico: String(r['NF SERVIÇO'] || r['NF Servico'] || ''),
-          caixa: String(r['CAIXA'] || r['Caixa'] || ''),
-          data_transporte: dataSaida
+          trade_allied: String(r['Trade Allied'] || r['TRADE ALLIED'] || '').trim(),
+          nf_remessa_allied: String(r['NF Remessa Allied'] || r['NF Remessa'] || r['NF REMESSA'] || '').trim(),
+          atendimento: String(r['Atendimento'] || '').trim(),
+          imei_allied: String(r['IMEI Allied'] || r['IMEI'] || '').trim(),
+          sku: String(r['SKU'] || '').trim(),
+          status_orcamento: String(r['STATUS ORÇAMENTO'] || r['Status Orçamento'] || '').trim(),
+          lote: String(r['LOTE'] || r['Lote'] || '').trim(),
+          nf_peca: String(r['NF PEÇA'] || r['NF Peca'] || '').trim(),
+          nf_servico: String(r['NF SERVIÇO'] || r['NF Servico'] || '').trim(),
+          caixa: String(r['CAIXA'] || r['Caixa'] || '').trim(),
+          data_transporte: dataSaida,
+          // Garante que todo aparelho importado comece pendente e sem notas de retorno antigas
+          conferido: false,
+          nf_retorno: '',
+          pedido: ''
         })).filter(item => item.trade_allied !== '');
 
-        const { error } = await supabaseClient.from('dispositivos').upsert(dadosParaInserir, { onConflict: 'trade_allied' });
+        const { error } = await supabaseClient
+          .from('dispositivos')
+          .upsert(dadosParaInserir, { onConflict: 'trade_allied,data_transporte' });
 
         if (error) {
           document.getElementById('status-importacao').innerText = "Erro ao carregar dados: " + error.message;

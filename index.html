@@ -544,15 +544,19 @@
     }
 
     async function carregarDatasTransporteDisponiveis() {
-      const { data } = await supabaseClient.from('dispositivos').select('data_transporte');
+      const { data, error } = await supabaseClient
+        .from('vw_datas_transporte')
+        .select('data_transporte')
+        .order('data_transporte', { ascending: false });
+
       const selectGlobal = document.getElementById('filtro-data-global');
 
-      if (!data || data.length === 0) {
+      if (error || !data || data.length === 0) {
         selectGlobal.innerHTML = '<option value="">Sem entregas registradas</option>';
         return;
       }
 
-      const datasUnicas = [...new Set(data.map(i => i.data_transporte).filter(Boolean))].sort().reverse();
+      const datasUnicas = data.map(i => i.data_transporte).filter(Boolean);
 
       selectGlobal.innerHTML = '';
       datasUnicas.forEach(dt => {
@@ -563,7 +567,7 @@
       if (dataSalva && datasUnicas.includes(dataSalva)) {
         dataTransporteSelecionada = dataSalva;
       } else {
-        dataTransporteSelecionada = datasUnicas[0];
+        dataTransporteSelecionada = datasUnicas[0]; // Sempre seleciona a data mais nova por padrão
       }
 
       selectGlobal.value = dataTransporteSelecionada;

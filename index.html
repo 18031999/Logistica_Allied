@@ -641,11 +641,10 @@
           nf_peca: String(r['NF PEÇA'] || r['NF Peca'] || '').trim(),
           nf_servico: String(r['NF SERVIÇO'] || r['NF Servico'] || '').trim(),
           caixa: String(r['CAIXA'] || r['Caixa'] || '').trim(),
-          data_transporte: dataSaida,
-          // Garante que todo aparelho importado comece pendente e sem notas de retorno antigas
-          conferido: false,
-          nf_retorno: '',
-          pedido: ''
+          data_transporte: dataSaida
+          // Sem conferido, nf_retorno e pedido aqui:
+          // - Se for linha nova (nova data ou aparelho novo): nasce pendente (false) e notas vazias.
+          // - Se já existir nessa mesma data: mantém a bipagem e as notas já lançadas!
         })).filter(item => item.trade_allied !== '');
 
         const { error } = await supabaseClient
